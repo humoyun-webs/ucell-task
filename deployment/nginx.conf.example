@@ -1,0 +1,22 @@
+server {
+  listen 80;
+  server_name 143.110.230.204;
+
+  root /var/www/ucell-report;
+  index index.html;
+
+  # Proxy /api to Node without stripping /api prefix
+  location /api/ {
+    proxy_pass http://127.0.0.1:4000;  # <-- no trailing slash
+    proxy_http_version 1.1;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection 'upgrade';
+    proxy_set_header Host $host;
+    proxy_cache_bypass $http_upgrade;
+  }
+
+  # SPA fallback
+  location / {
+    try_files $uri /index.html;
+  }
+}
